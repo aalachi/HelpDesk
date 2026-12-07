@@ -91,3 +91,50 @@ open target/site/jacoco/index.html
 |---|---|---|
 | Au démarrage : `FATAL: role "helpdesk" does not exist` | Un PostgreSQL installé localement écoutait déjà sur `localhost:5432` et interceptait les connexions destinées au conteneur | Diagnostic avec `lsof -nP -iTCP:5432 -sTCP:LISTEN` ; le port hôte du conteneur est passé à `5433` |
 | Test `fermetureConserveDateResolution` en échec | Le passage `RESOLU → FERME` effaçait la date de résolution | La date n'est effacée que lors d'une réouverture (`RESOLU → EN_COURS`) |
+
+
+## Diagramme entitée-association 
+```mermaid
+erDiagram
+    TECHNICIEN ||--o{ TICKET : "traite"
+    TICKET ||--o{ COMMENTAIRE : "possede"
+    TICKET ||--|{ HISTORIQUE_TICKET : "trace"
+
+    TECHNICIEN {
+        bigint id PK
+        varchar nom
+        varchar prenom
+        varchar email UK "unique"
+        varchar telephone
+        enum specialite "RESEAU, MATERIEL, LOGICIEL, SECURITE, MESSAGERIE"
+        boolean disponible
+    }
+    TICKET {
+        bigint id PK
+        varchar titre "5 a 100 car."
+        varchar description
+        enum priorite "BASSE, MOYENNE, HAUTE, CRITIQUE"
+        enum statut "OUVERT, EN_COURS, EN_ATTENTE, RESOLU, FERME"
+        enum categorie
+        varchar demandeur "email"
+        timestamp dateCreation
+        timestamp dateMiseAJour
+        timestamp dateResolution
+        bigint technicien_id FK "nullable"
+    }
+    COMMENTAIRE {
+        bigint id PK
+        varchar auteur
+        varchar contenu
+        timestamp dateCreation
+        bigint ticket_id FK
+    }
+    HISTORIQUE_TICKET {
+        bigint id PK
+        enum action
+        varchar ancienneValeur
+        varchar nouvelleValeur
+        timestamp date
+        bigint ticket_id FK
+    }
+```
